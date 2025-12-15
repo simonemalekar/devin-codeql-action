@@ -1,0 +1,91 @@
+name: 'Devin CodeQL Fixer'
+description: 'Automatically fix CodeQL security issues using Devin AI, creating PRs for batches of fixes'
+author: 'Cognition AI'
+
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  github-token:
+    description: 'GitHub token with access to CodeQL alerts and repository'
+    required: true
+  devin-api-token:
+    description: 'Devin API token for creating fix sessions'
+    required: true
+  repository:
+    description: 'Target repository in owner/repo format (defaults to current repository)'
+    required: false
+    default: ${{ github.repository }}
+  batch-size:
+    description: 'Number of CodeQL issues to fix per batch/PR'
+    required: false
+    default: '5'
+  max-batches:
+    description: 'Maximum number of batches to process (0 for unlimited)'
+    required: false
+    default: '0'
+  severity:
+    description: 'Filter alerts by severity (critical, high, medium, low, warning, note, error). Comma-separated for multiple.'
+    required: false
+    default: ''
+  dry-run:
+    description: 'If true, only report issues without creating Devin sessions'
+    required: false
+    default: 'false'
+  wait-for-completion:
+    description: 'If true, wait for Devin sessions to complete before finishing'
+    required: false
+    default: 'true'
+  base-branch:
+    description: 'Base branch for PRs (defaults to repository default branch)'
+    required: false
+    default: ''
+  additional-instructions:
+    description: 'Additional instructions to include in Devin prompts'
+    required: false
+    default: ''
+
+outputs:
+  sessions-created:
+    description: 'JSON array of Devin session URLs created'
+    value: ${{ steps.fix-issues.outputs.sessions-created }}
+  prs-created:
+    description: 'JSON array of PR URLs created by Devin'
+    value: ${{ steps.fix-issues.outputs.prs-created }}
+  issues-found:
+    description: 'Total number of CodeQL issues found'
+    value: ${{ steps.fix-issues.outputs.issues-found }}
+  batches-processed:
+    description: 'Number of batches processed'
+    value: ${{ steps.fix-issues.outputs.batches-processed }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Install dependencies
+      shell: bash
+      run: |
+        cd ${{ github.action_path }}
+        npm ci
+
+    - name: Fix CodeQL Issues
+      id: fix-issues
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        DEVIN_API_TOKEN: ${{ inputs.devin-api-token }}
+        INPUT_REPOSITORY: ${{ inputs.repository }}
+        INPUT_BATCH_SIZE: ${{ inputs.batch-size }}
+        INPUT_MAX_BATCHES: ${{ inputs.max-batches }}
+        INPUT_SEVERITY: ${{ inputs.severity }}
+        INPUT_DRY_RUN: ${{ inputs.dry-run }}
+        INPUT_WAIT_FOR_COMPLETION: ${{ inputs.wait-for-completion }}
+        INPUT_BASE_BRANCH: ${{ inputs.base-branch }}
+        INPUT_ADDITIONAL_INSTRUCTIONS: ${{ inputs.additional-instructions }}
+      run: node ${{ github.action_path }}/src/index.js

@@ -1,0 +1,31 @@
+{
+  "name": "devin-codeql-action",
+  "version": "1.0.0",
+  "description": "GitHub Action to automatically fix CodeQL security issues using Devin AI",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "test": "node --test src/**/*.test.js",
+    "lint": "eslint src/",
+    "start": "node src/index.js"
+  },
+  "keywords": [
+    "github-action",
+    "codeql",
+    "security",
+    "devin",
+    "ai",
+    "automated-fixes"
+  ],
+  "author": "Cognition AI",
+  "license": "MIT",
+  "dependencies": {
+    "@octokit/rest": "^21.0.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

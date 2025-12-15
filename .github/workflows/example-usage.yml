@@ -1,0 +1,51 @@
+# Example workflow showing how to use the Devin CodeQL Fixer action
+# Copy this file to your repository's .github/workflows/ directory
+
+name: Fix CodeQL Issues with Devin
+
+on:
+  # Run on a schedule (e.g., weekly)
+  schedule:
+    - cron: '0 0 * * 0'  # Every Sunday at midnight
+
+  # Allow manual triggering
+  workflow_dispatch:
+    inputs:
+      batch_size:
+        description: 'Number of issues per batch'
+        required: false
+        default: '5'
+      max_batches:
+        description: 'Maximum batches to process (0 for unlimited)'
+        required: false
+        default: '3'
+      severity:
+        description: 'Filter by severity (comma-separated: critical,high,medium,low)'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Dry run mode (true/false)'
+        required: false
+        default: 'false'
+
+jobs:
+  fix-codeql-issues:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: read
+
+    steps:
+      - name: Fix CodeQL Issues
+        uses: your-org/devin-codeql-action@v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          devin-api-token: ${{ secrets.DEVIN_API_TOKEN }}
+          batch-size: ${{ github.event.inputs.batch_size || '5' }}
+          max-batches: ${{ github.event.inputs.max_batches || '3' }}
+          severity: ${{ github.event.inputs.severity || '' }}
+          dry-run: ${{ github.event.inputs.dry_run || 'false' }}
+          wait-for-completion: 'true'
+          additional-instructions: |
+            Please ensure all fixes follow the project's coding standards.
+            Run the test suite before creating the PR.

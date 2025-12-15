@@ -1,0 +1,31 @@
+# Example workflow that runs after CodeQL analysis completes
+# This triggers Devin to fix any new issues found
+
+name: Auto-fix CodeQL Issues After Analysis
+
+on:
+  workflow_run:
+    workflows: ["CodeQL"]  # Name of your CodeQL workflow
+    types:
+      - completed
+
+jobs:
+  fix-new-issues:
+    runs-on: ubuntu-latest
+    # Only run if CodeQL found issues (you may need to adjust this condition)
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+
+    permissions:
+      contents: read
+      security-events: read
+
+    steps:
+      - name: Fix CodeQL Issues with Devin
+        uses: your-org/devin-codeql-action@v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          devin-api-token: ${{ secrets.DEVIN_API_TOKEN }}
+          batch-size: '5'
+          max-batches: '2'
+          severity: 'critical,high'
+          wait-for-completion: 'true'
